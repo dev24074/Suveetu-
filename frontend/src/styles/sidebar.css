@@ -1,0 +1,144 @@
+/* ==========================================================
+   SUVEETU sidebar: desktop rail (collapsed / expanded) and
+   mobile drawer. Widths come from --sb-w, which is registered
+   in tokens.css so it animates and the page follows it.
+   ========================================================== */
+
+.site-shell { --sb-w: var(--sb-collapsed); transition: --sb-w .4s var(--ease-cinema); }
+.site-shell.is-sb-expanded { --sb-w: var(--sb-expanded); }
+
+.site-main { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin-left: var(--sb-w); }
+
+/* ---------- Rail ---------- */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: var(--z-sidebar);
+  display: flex; flex-direction: column; width: var(--sb-w);
+  padding: 20px 13px 20px 14px; padding-bottom: max(18px, env(safe-area-inset-bottom));
+  border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, #1B1B1B 0%, var(--bg) 100%);
+  box-shadow: var(--shadow-sidebar);
+}
+/* A hairline of violet light down the inner edge. */
+.sidebar::after { content: ""; position: absolute; top: 0; bottom: 0; right: -1px; width: 1px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--accent-line) 30%, transparent 75%); opacity: .7; }
+
+.sb-head { position: relative; display: flex; align-items: center; min-height: 44px; margin-bottom: 28px; }
+.sb-brand { display: inline-flex; align-items: center; gap: 12px; border-radius: var(--radius-md); white-space: nowrap; }
+.sb-logo {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.sb-mark {
+  position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 44px;
+  font-family: var(--serif); font-weight: 600; font-size: 25px; line-height: 1; color: var(--ink);
+  border: 1px solid var(--accent-line); border-radius: var(--radius-md);
+  background: radial-gradient(120% 120% at 20% 0%, rgba(57, 201, 90, .3), rgba(38, 38, 38, .9) 70%);
+}
+.sb-mark i { position: absolute; right: 10px; bottom: 11px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.sb-word { font-family: var(--serif); font-size: 26px; font-weight: 600; letter-spacing: -.02em; opacity: 0; transition: opacity .25s var(--ease); }
+.sb-word b { font-weight: 600; color: var(--accent); }
+
+/* Collapse handle straddling the inner edge. */
+.sb-toggle {
+  position: absolute; right: -28px; top: 8px; z-index: 2;
+  display: grid; place-items: center; width: 28px; height: 28px;
+  border: 1px solid var(--line-strong); border-radius: 50%;
+  background: var(--surface-2); color: var(--muted); cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s, transform .3s var(--ease);
+}
+.sb-toggle:hover { color: var(--ink); border-color: var(--accent-line); background: var(--accent-soft); }
+.sb-close { display: none; }
+
+.sb-nav, .sb-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; } /* minmax(0) stops hidden labels widening the rail */
+.sb-nav { flex: 1; align-content: start; }
+.sb-foot { padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* ---------- Items ---------- */
+.sb-item {
+  position: relative; display: flex; align-items: center; gap: 14px; width: 100%; height: 48px; padding: 0;
+  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--muted);
+  font: inherit; font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; white-space: nowrap;
+  transition: color .2s, background .2s;
+}
+.sb-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; transition: color .2s; }
+.sb-label { flex: 1; min-width: 0; overflow: hidden; opacity: 0; transition: opacity .2s var(--ease); }
+.sb-item:hover { color: var(--ink); background: rgba(255, 255, 255, .05); }
+.sb-item.is-active { color: var(--ink); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); }
+.sb-item.is-active .sb-icon, .sb-item-ai .sb-icon { color: var(--accent-2); }
+/* Active page indicator: a violet bar on the outer edge. */
+.sb-item.is-active::before { content: ""; position: absolute; left: -14px; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gradient-accent); }
+
+.sb-ext { flex: none; margin-right: 14px; color: var(--muted); opacity: 0; transition: opacity .2s; }
+.sb-dot { position: absolute; top: 10px; left: 29px; width: 9px; height: 9px; border-radius: 50%; background: var(--highlight); box-shadow: 0 0 0 2px var(--bg), 0 0 10px var(--highlight); }
+
+/* Visible keyboard focus. */
+.sb-item:focus-visible, .sb-brand:focus-visible, .sb-toggle:focus-visible, .sb-close:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+/* ---------- Tooltips (collapsed rail only) ---------- */
+.sb-tip {
+  position: absolute; left: calc(100% + 18px); top: 50%; z-index: 5; padding: 7px 12px;
+  border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface-2);
+  color: var(--ink); font-size: 13px; font-weight: 500; white-space: nowrap; box-shadow: var(--shadow-lift);
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-6px, -50%);
+  transition: opacity .18s var(--ease), transform .18s var(--ease), visibility 0s .18s;
+}
+.sidebar:not(.is-expanded) .sb-item:hover .sb-tip,
+.sidebar:not(.is-expanded) .sb-item:focus-visible .sb-tip { opacity: 1; visibility: visible; transform: translate(0, -50%); transition-delay: .25s, .25s, 0s; }
+
+/* ---------- Expanded rail ---------- */
+.sidebar.is-expanded .sb-word, .sidebar.is-expanded .sb-label, .sidebar.is-expanded .sb-ext { opacity: 1; }
+.sidebar.is-expanded .sb-item.is-active::before { left: -14px; }
+.sidebar.is-expanded .sb-dot { left: 29px; }
+
+/* ---------- Top bar + drawer (mobile) ---------- */
+.topbar, .sb-backdrop { display: none; }
+
+@media (max-width: 960px) {
+  :root { --topbar-h: 64px; --page-top: 64px; }
+  .site-shell { --sb-w: 0px; transition: none; }
+  .site-shell.is-sb-expanded { --sb-w: 0px; }
+
+  .topbar {
+    position: fixed; inset: 0 0 auto 0; z-index: var(--z-topbar); display: flex; align-items: center; justify-content: space-between;
+    height: var(--topbar-h); padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    border-bottom: 1px solid var(--line); background: rgba(14, 14, 14, .78);
+    backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  .topbar .sb-mark { width: 42px; height: 40px; font-size: 22px; }
+  .topbar .sb-mark i { right: 8px; bottom: 9px; }
+  .topbar .sb-word { opacity: 1; font-size: 24px; }
+  .topbar-btn { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface-2); color: var(--ink); cursor: pointer; }
+  .topbar-btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+  .sb-backdrop { display: block; position: fixed; inset: 0; z-index: var(--z-backdrop); background: rgba(8, 8, 8, .72); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s .3s; }
+  .sb-backdrop.is-open { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+  .sidebar {
+    width: min(320px, 86vw); padding-top: max(20px, env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain;
+    transform: translateX(-102%); visibility: hidden; transition: transform .4s var(--ease-cinema), visibility 0s .4s;
+  }
+  .sidebar.is-drawer-open { transform: none; visibility: visible; transition-delay: 0s; }
+  .sidebar::after { display: none; }
+
+  /* The drawer always shows labels; the desktop collapse handle goes away. */
+  .sidebar .sb-word, .sidebar .sb-label, .sidebar .sb-ext { opacity: 1; }
+  .sb-toggle, .sb-tip { display: none; }
+  .sb-head { justify-content: space-between; }
+  .sb-close { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface-2); color: var(--ink); cursor: pointer; }
+  .sb-item { height: 52px; font-size: 16px; }
+  .sb-item.is-active::before { left: 0; }
+  .sb-dot { left: 29px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-shell, .sidebar, .sb-backdrop, .sb-word, .sb-label, .sb-tip { transition-duration: .001ms !important; transition-delay: 0s !important; }
+}
+@media (max-width: 960px) {
+  .topbar .sb-logo {
+    width: 40px;
+    height: 40px;
+  }
+}

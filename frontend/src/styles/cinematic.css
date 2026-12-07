@@ -1,0 +1,289 @@
+/* ==========================================================
+   SUVEETU cinematic layer: the home hero (screening room),
+   the CSS-3D frame cluster, and scroll-driven section entrances.
+   Tokens live in tokens.css.
+   ========================================================== */
+
+/* Home sections after the hero rise into view as they enter the screen.
+   Browsers without scroll-driven animations keep the existing reveal. */
+@supports (animation-timeline: view()) {
+  .hero-cinema ~ .section,
+  .hero-cinema ~ .closing {
+    animation: section-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 320px;
+  }
+}
+@keyframes section-rise {
+  from { opacity: 0; transform: translateY(48px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ==========================================================
+   HOME: the screening room
+   ========================================================== */
+.hero-cinema {
+  position: relative;
+  /* Full-bleed within the content area (viewport minus the sidebar). */
+  width: calc(100vw - var(--sb-w));
+  margin-inline: calc(50% - (100vw - var(--sb-w)) / 2);
+  margin-top: calc(-1 * var(--page-top)); /* cancel the page's top padding */
+  height: 100vh;
+  height: 100svh;
+}
+.hero-cinema.is-tall { height: 240vh; height: 240svh; }
+
+.hero-cinema-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(90% 70% at 72% 30%, #14301E 0%, var(--bg) 68%);
+}
+
+/* The 3D scene fades out as the flight ends so the page continues cleanly. */
+.hero-stage-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: calc(1 - max(0, var(--hero-p, 0) - .82) * 5.5);
+  animation: stage-in 1.8s var(--ease-cinema) both;
+}
+.hero-stage-canvas canvas { display: block; }
+@keyframes stage-in { from { opacity: 0; } }
+
+.hero-cinema-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgba(14, 14, 14, .82) 0%, rgba(14, 14, 14, .35) 45%, transparent 70%),
+    linear-gradient(to top, var(--bg) 0%, rgba(14, 14, 14, .0) 38%),
+    linear-gradient(to bottom, rgba(14, 14, 14, .75) 0%, transparent 20%),
+    radial-gradient(120% 90% at 72% 40%, transparent 40%, rgba(14, 14, 14, .7) 100%);
+}
+
+.hero-cinema-copy {
+  position: absolute;
+  left: var(--edge);
+  bottom: clamp(56px, 10vh, 120px);
+  z-index: 4;
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+  width: min(820px, calc(100% - var(--edge) * 2));
+  pointer-events: none;
+  opacity: calc(1 - var(--hero-p, 0) * 2.6);
+  transform: translateY(calc(var(--hero-p, 0) * -90px));
+}
+.hero-cinema-copy a,
+.hero-cinema-copy button { pointer-events: auto; }
+
+.hero-cinema .hero-lede { max-width: 42ch; color: rgba(244, 244, 242, .78); }
+
+/* Aurora beam and film grain over the hero. The beam drifts slowly:
+   the only continuous ambient motion on the site. */
+.hero-beam {
+  position: absolute; inset: -20% -10% 0 30%; z-index: 2; pointer-events: none; filter: blur(28px);
+  background: conic-gradient(from 200deg at 85% -10%, transparent 0 20%, rgba(57, 201, 90, .34) 28%, rgba(31, 122, 55, .2) 34%, transparent 44%);
+  animation: beam-drift 16s ease-in-out infinite alternate;
+}
+@keyframes beam-drift { from { transform: translateX(-2%) rotate(-1deg); } to { transform: translateX(3%) rotate(1.5deg); } }
+.hero-grain {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: .09; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* The one loud button on the page: Aurora with a soft halo. */
+.hero-cta {
+  padding: 19px 32px;
+  font-size: 17px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .18) inset, 0 18px 50px -16px rgba(57, 201, 90, .8), 0 0 40px -10px rgba(57, 201, 90, .55);
+}
+.hero-cta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .26) inset, 0 24px 60px -14px rgba(57, 201, 90, .95), 0 0 56px -8px rgba(57, 201, 90, .65);
+}
+
+.hero-cinema-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  opacity: calc(1 - var(--hero-p, 0) * 6);
+  pointer-events: none;
+}
+.hero-cinema-hint-line {
+  width: 1px;
+  height: 38px;
+  background: linear-gradient(to bottom, transparent, var(--accent));
+  animation: hint-drop 2.2s var(--ease-cinema) infinite;
+  transform-origin: top;
+}
+@keyframes hint-drop { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* Links to the same videos shown in 3D (keyboard and screen-reader route). */
+.hero-stage-list {
+  position: absolute;
+  right: var(--edge);
+  bottom: clamp(56px, 10vh, 120px);
+  z-index: 5;
+  display: grid;
+  gap: var(--space-2);
+  width: min(300px, 24vw);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: calc(1 - var(--hero-p, 0) * 3);
+}
+.hero-stage-list a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: rgba(14, 14, 14, .6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  transition: color var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
+}
+.hero-stage-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-stage-list a svg { flex: none; color: var(--accent); }
+.hero-stage-list a:hover,
+.hero-stage-list a:focus-visible,
+.hero-stage-list a.is-active {
+  color: var(--ink);
+  border-color: var(--accent-line);
+  background: rgba(38, 38, 38, .9);
+}
+
+/* ==========================================================
+   FRAME CLUSTER: CSS-3D composition of real latest videos.
+   Home fallback (phones, reduced motion, no WebGL) and Creators.
+   ========================================================== */
+.fc {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  perspective: 1500px;
+  perspective-origin: 60% 40%;
+  --px: 0;
+  --py: 0;
+}
+.fc-frame {
+  --dx: 24;
+  --dy: 14;
+  position: absolute;
+  left: var(--l);
+  top: var(--t);
+  width: var(--w, clamp(140px, 18vw, 300px));
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: var(--radius-frame);
+  background-color: var(--gate);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: var(--shadow-frame), 0 0 70px -10px var(--aurora-glow-frame);
+  transform: translate3d(calc(var(--px) * var(--dx) * 1px), calc(var(--py) * var(--dy) * 1px), var(--z, 0px)) rotateY(var(--ry, 0deg)) rotateZ(var(--rz, 0deg));
+  filter: brightness(var(--b, 1));
+  transition: transform .6s var(--ease-cinema), filter var(--dur-med), border-color var(--dur-fast);
+  animation: fc-float var(--dur, 9s) ease-in-out infinite alternate;
+}
+@keyframes fc-float { to { translate: 0 var(--float, 12px); } }
+.fc-frame:nth-child(2) { --dur: 11s; --float: -10px; }
+.fc-frame:nth-child(3) { --dur: 13s; --float: 14px; }
+.fc-frame:nth-child(4) { --dur: 10s; --float: -12px; }
+.fc-frame img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+/* film-edge perforations */
+.fc-frame::before,
+.fc-frame::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  z-index: 2;
+  width: 12px;
+  background-color: var(--gate);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 7px, var(--gate-hole) 7px 16px, transparent 16px 24px);
+  background-size: 5px 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.fc-frame::before { left: 0; }
+.fc-frame::after { right: 0; }
+.fc-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(14, 14, 14, .7), transparent 45%); }
+.fc-play {
+  position: absolute; z-index: 3; left: 50%; top: 50%;
+  display: grid; place-items: center; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+  border-radius: 50%; color: #fff; background: rgba(14, 14, 14, .5);
+  border: 1px solid rgba(255, 255, 255, .35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0; transform: scale(.85); transition: opacity var(--dur-med), transform var(--dur-med) var(--ease-cinema);
+}
+a.fc-frame:hover,
+a.fc-frame:focus-visible { --b: 1.1; border-color: var(--accent); z-index: 5; }
+a.fc-frame:hover .fc-play,
+a.fc-frame:focus-visible .fc-play { opacity: 1; transform: none; }
+.fc-frame.is-skeleton {
+  background-image: linear-gradient(100deg, var(--surface-2) 30%, var(--shimmer) 50%, var(--surface-2) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+.fc-frame.is-skeleton::before, .fc-frame.is-skeleton::after { display: none; }
+.fc-empty { display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; color: var(--lavender); font-family: var(--serif); }
+
+/* Home placement (right-hand side so the copy owns the lower left) */
+.fc-hero .fc-0 { --l: 54%; --t: 12%; --w: clamp(200px, 23vw, 380px); --z: 100px; --ry: -16deg; --rz: 3deg; --dx: -34; --dy: -18; }
+.fc-hero .fc-1 { --l: 40%; --t: 40%; --w: clamp(150px, 16vw, 270px); --z: -40px; --ry: -10deg; --rz: -4deg; --b: .85; --dx: -20; --dy: -10; }
+.fc-hero .fc-2 { --l: 78%; --t: 38%; --w: clamp(140px, 15vw, 250px); --z: -130px; --ry: -20deg; --rz: 5deg; --b: .7; --dx: -12; --dy: -7; }
+.fc-hero .fc-3 { --l: 30%; --t: 12%; --w: clamp(120px, 12vw, 210px); --z: -210px; --ry: 12deg; --rz: -3deg; --b: .55; --dx: -8; --dy: -5; }
+.fc-hero .fc-4 { --l: 68%; --t: 66%; --w: clamp(110px, 11vw, 190px); --z: -250px; --ry: -12deg; --rz: 4deg; --b: .5; --dx: -6; --dy: -4; }
+
+/* Creators placement (inside the right of the hero block) */
+.fc-creators { inset: 0 0 0 38%; perspective-origin: 50% 40%; }
+.fc-creators .fc-0 { --l: 34%; --t: 6%; --w: clamp(150px, 17vw, 270px); --z: 80px; --ry: -14deg; --rz: 3deg; --dx: -30; --dy: -16; }
+.fc-creators .fc-1 { --l: 6%; --t: 34%; --w: clamp(120px, 13vw, 210px); --z: -50px; --ry: -8deg; --rz: -4deg; --b: .8; }
+.fc-creators .fc-2 { --l: 66%; --t: 38%; --w: clamp(120px, 13vw, 210px); --z: -130px; --ry: -18deg; --rz: 5deg; --b: .65; }
+.fc-creators .fc-3 { --l: 12%; --t: 2%; --w: clamp(100px, 10vw, 160px); --z: -210px; --ry: 12deg; --b: .5; }
+.fc-creators .fc-4 { --l: 48%; --t: 64%; --w: clamp(100px, 10vw, 160px); --z: -240px; --ry: -10deg; --b: .45; }
+
+@media (max-width: 767px) {
+  .hero-cinema, .hero-cinema.is-tall { height: auto; min-height: 100vh; min-height: 100svh; }
+  .hero-cinema-sticky { position: relative; height: auto; min-height: 100vh; min-height: 100svh; }
+  .hero-cinema-copy { position: relative; left: auto; bottom: auto; margin: 0 auto; padding: 0 var(--gutter); width: 100%; min-height: 100vh; min-height: 100svh; align-content: end; gap: 22px; padding-bottom: 96px; }
+  .hero-cinema-shade { background: linear-gradient(to top, var(--bg) 0%, rgba(14, 14, 14, .82) 38%, transparent 70%), linear-gradient(to bottom, rgba(14, 14, 14, .7), transparent 18%); }
+  .fc-hero .fc-0 { --l: 50%; --t: 11%; --w: 40vw; --ry: -12deg; }
+  .fc-hero .fc-1 { --l: 9%; --t: 17%; --w: 34vw; --ry: -8deg; }
+  .fc-hero .fc-2 { --l: 66%; --t: 36%; --w: 30vw; --ry: -14deg; }
+  .fc-hero .fc-3, .fc-hero .fc-4 { display: none; }
+  .fc-creators { inset: 0; opacity: .4; }
+  .fc-creators .fc-3, .fc-creators .fc-4 { display: none; }
+}
+
+/* ==========================================================
+   Responsive and motion preferences
+   ========================================================== */
+@media (max-width: 1100px) {
+  .hero-stage-list { width: min(240px, 26vw); }
+}
+
+@media (max-width: 960px) {
+  .hero-stage-list a span { max-width: 18ch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-frame { animation: none; transition: none; }
+  .hero-stage-canvas, .hero-cinema-hint-line, .hero-beam { animation: none; }
+  .hero-cinema ~ .section, .hero-cinema ~ .closing { animation: none !important; }
+}

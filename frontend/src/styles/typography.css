@@ -1,0 +1,128 @@
+/* ==========================================================
+   SUVEETU typography: the display system.
+   Headings: Space Grotesk, sentence case, tight tracking.
+   Body: Inter. Loaded after the component stylesheets so the
+   scale below is the one source of truth for heading size.
+
+   Emphasis convention: the <em> inside a heading is the quieter
+   tone of a two-tone line (white + soft grey). Statements where
+   the <em> is the punchline flip this (see "punchline" below).
+   Colour is kept for interaction, not for decorating words.
+   ========================================================== */
+
+/* --- cw: width of the content area (viewport minus the sidebar) --- */
+.site-shell { --cw: calc(100vw - var(--sb-w)); }
+
+/* ---------- Heading face ---------- */
+.display,
+.hero-title,
+.short-title,
+.short-caption-title,
+.state h3,
+.footer-tagline,
+.ad-brand,
+.ad-head h1,
+.ad-panel-head h2,
+.ad-form h3,
+.ad-cast-list-head h3,
+.ad-stat-value,
+.ad-cast-info h4,
+.confirm h2,
+.auth-logo,
+.auth-card h1,
+.ai-md h3,
+.ai-md h4,
+.ai-title,
+.ai-welcome-title,
+.aisb-title strong,
+.aisb-welcome h2,
+.fc-empty,
+.vcard-fallback,
+.vmodal-head h2,
+.cast-card-initial,
+.cast-card-caption h3,
+.quote-mark,
+.quote-text,
+.sb-mark,
+.sb-word,
+.ab-step-when,
+.ab-value h3,
+.ab-people-fallback,
+.ab-vision-text,
+.ca-title,
+.ca-statement,
+.ca-count strong,
+.cr-social-handle,
+.ex-count strong,
+.ex-divider-title,
+.hm-intro-statement,
+.hm-intro-count strong,
+.hm-path h3,
+.hm-closing-title,
+.tile-title,
+.tile-text p,
+.slice-info h3,
+.tape-track {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: var(--tracking-display);
+  line-height: 1;
+}
+em { font-style: normal; }
+.ai-md em { font-style: italic; }
+
+/* ---------- Scale ---------- */
+.display { margin: 0; text-wrap: balance; font-size: clamp(34px, 5.2vw, 76px); line-height: 1.02; }
+.display-lg { font-size: clamp(42px, 7.4vw, 112px); line-height: .96; }
+.display-xl { max-width: 12ch; font-size: clamp(42px, 7.2vw, 108px); line-height: .96; }
+.section-heading .display { font-size: clamp(34px, 5.6vw, 84px); line-height: .98; }
+.hm-intro-statement { margin: 0; max-width: 22ch; font-weight: 500; font-size: clamp(28px, 3.9vw, 58px); line-height: 1.08; text-wrap: balance; }
+.quote-text { margin: 0; max-width: 16ch; font-size: clamp(34px, 6.4vw, 100px); line-height: .98; text-wrap: balance; }
+.quote-banner.is-md .quote-text { max-width: 22ch; font-size: clamp(30px, 4.8vw, 76px); }
+.ex-divider-title { margin: 12px 0 0; max-width: 20ch; font-size: clamp(28px, 4.4vw, 64px); line-height: 1.03; text-wrap: balance; }
+.ab-vision-text { margin: 0; max-width: 24ch; font-size: clamp(28px, 4.4vw, 68px); line-height: 1.04; text-wrap: balance; }
+.ca-title { margin: 0; padding-bottom: .06em; font-size: clamp(54px, 11.5vw, 184px); line-height: .88; }
+.ca-statement { margin: 0; max-width: 28ch; font-weight: 500; font-size: clamp(20px, 2.4vw, 34px); line-height: 1.22; text-wrap: balance; }
+.cr-social-handle { font-size: clamp(30px, 3.8vw, 52px); letter-spacing: var(--tracking-tight); }
+.ab-step-when { font-size: clamp(22px, 2.5vw, 34px); line-height: 1.15; letter-spacing: var(--tracking-tight); }
+.ab-value h3 { margin: 12px 0 0; font-size: 32px; letter-spacing: var(--tracking-tight); }
+.ca-group-head h2 { font-size: clamp(30px, 4vw, 56px); }
+.ai-welcome-title { margin: 6px 0 0; max-width: 20ch; font-size: clamp(32px, 5vw, 60px); line-height: 1; text-wrap: balance; }
+.ex-end .display, .ab-final .display, .ca-end .display { font-size: clamp(36px, 5.6vw, 84px); }
+.hm-closing-title { margin: 0; font-size: clamp(56px, calc(var(--cw) * .125), 208px); line-height: .88; }
+.footer-tagline { font-size: clamp(26px, 3vw, 40px); line-height: 1.1; letter-spacing: var(--tracking-tight); }
+.ex-count strong, .hm-intro-count strong, .ca-count strong { font-size: 40px; color: var(--ink); margin-right: 6px; }
+.hm-path h3 { margin: 18px 0 0; font-size: 28px; line-height: 1.12; letter-spacing: var(--tracking-tight); }
+.cast-card-caption h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.1; letter-spacing: var(--tracking-tight); }
+.vcard-title { font-family: var(--font-display); font-weight: 600; font-size: 16px; line-height: 1.25; letter-spacing: var(--tracking-tight); }
+
+/* ---------- Two-tone emphasis ---------- */
+.display em, .ex-divider-title em, .ca-title em, .ai-welcome-title em { color: var(--ink-dim); }
+/* punchline: the <em> is the statement, the rest steps back */
+.hm-intro-statement, .quote-text, .ab-vision-text { color: var(--ink-dim); }
+.hm-intro-statement em, .quote-text em, .ab-vision-text em { color: var(--ink); }
+.tile-text em { color: var(--accent-2); }
+
+/* ---------- Eyebrows: quiet context, not decoration ---------- */
+.eyebrow { display: inline-block; margin-bottom: 14px; color: var(--muted); font-size: var(--fs-sm); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.section-heading .eyebrow { display: block; }
+
+/* ---------- Whole-line treatments (hero and closing only) ---------- */
+.ht-outline { color: transparent; -webkit-text-stroke: clamp(1.5px, .2vw, 2.5px) var(--ink); }
+.ht-gradient { background: var(--gradient-text); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.hero-title span, .hm-closing-title span { display: block; }
+
+/* ---------- Hero title: sized by content width and by height ---------- */
+.hero-title { margin: 0; text-wrap: balance; }
+.hero-cinema .hero-title { font-size: clamp(46px, min(calc(var(--cw) * .088), 15vh), 140px); line-height: .92; letter-spacing: -.04em; }
+.hero-cinema-copy { width: min(1100px, calc(100% - var(--edge) * 2)); }
+.hero-cinema-copy .hero-title, .hero-cinema-copy .hero-lede, .hero-cinema-copy .hero-actions { animation: rise .9s var(--ease) both; }
+.hero-cinema-copy .hero-lede { animation-delay: .12s; }
+.hero-cinema-copy .hero-actions { animation-delay: .22s; }
+
+@media (max-width: 960px) {
+  .hero-cinema .hero-title { font-size: clamp(46px, 14vw, 96px); }
+  .hero-cinema-copy { width: 100%; }
+}

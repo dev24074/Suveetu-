@@ -1,0 +1,71 @@
+Suveetu RAG architecture
+
+Keep existing
+Component
+
+Technology
+
+Embedding model
+
+Gemini gemini-embedding-001
+
+Vector database
+
+ChromaDB
+
+Retrieval
+
+Semantic vector similarity search
+
+Similarity metric
+
+Cosine distance
+
+Context retrieval
+
+Top-K + similarity threshold
+
+Answer generation
+
+Gemini LLM
+
+Backend
+
+FastAPI
+
+Knowledge source
+
+Markdown documents
+
+
+
+
+Six Markdown files containing Suveetu information
+
+Document Chunking
+
+Section-aware chunks · 1,200 characters · approximately 200 overlap
+
+Gemini Embeddings
+
+gemini-embedding-001 · 768 dimensions
+
+ChromaDB
+
+Persistent vector storage · Cosine similarity
+
+User Query
+
+Converted into a query embedding
+
+Similarity-based Retrieval
+
+Retrieves relevant knowledge chunks (threshold 0.55)
+
+Gemini LLM
+
+Uses retrieved context to generate an answer
+
+Suveetu AI Chatbot
+
+Displays the generated response

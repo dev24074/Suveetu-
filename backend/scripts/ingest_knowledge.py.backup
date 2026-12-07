@@ -1,0 +1,234 @@
+
+import hashlib
+import os
+import re
+from pathlib import Path
+
+import chromadb
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+
+
+# --------------------------------------------------
+# CONFIGURATION
+# --------------------------------------------------
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+KNOWLEDGE_DIR = BACKEND_DIR / "knowledge_base"
+CHROMA_DIR = BACKEND_DIR / "storage" / "chroma"
+
+COLLECTION_NAME = "suveetu_knowledge"
+EMBEDDING_MODEL = "gemini-embedding-001"
+EMBEDDING_DIMENSIONS = 768
+
+CHUNK_SIZE = 1200
+CHUNK_OVERLAP = 200
+
+load_dotenv(BACKEND_DIR / ".env")
+
+
+# --------------------------------------------------
+# INITIALIZE CLIENTS
+# --------------------------------------------------
+
+def initialize_clients():
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        raise RuntimeError(
+            "GEMINI_API_KEY is missing. Check backend/.env"
+        )
+
+    gemini_client = genai.Client(api_key=api_key)
+
+    chroma_client = chromadb.PersistentClient(
+        path=str(CHROMA_DIR)
+    )
+
+    collection = chroma_client.get_or_create_collection(
+        name=COLLECTION_NAME,
+        metadata={"hnsw:space": "cosine"}
+    )
+
+    return gemini_client, collection
+
+
+# --------------------------------------------------
+# LOAD MARKDOWN DOCUMENTS
+# --------------------------------------------------
+
+def load_documents():
+    if not KNOWLEDGE_DIR.exists():
+        raise FileNotFoundError(
+            f"Knowledge directory not found: {KNOWLEDGE_DIR}"
+        )
+
+    documents = []
+
+    for file_path in sorted(KNOWLEDGE_DIR.glob("*.md")):
+        content = file_path.read_text(encoding="utf-8").strip()
+
+        if not content:
+            print(f"Skipping empty file: {file_path.name}")
+            continue
+
+        documents.append({
+            "source": file_path.name,
+            "content": content
+        })
+
+    if not documents:
+        raise RuntimeError(
+            "No non-empty Markdown documents found."
+        )
+
+    return documents
+
+
+# --------------------------------------------------
+# SPLIT DOCUMENTS INTO CHUNKS
+# --------------------------------------------------
+
+def chunk_document(content):
+    paragraphs = re.split(r"\n\s*\n", content)
+    chunks = []
+    current_chunk = ""
+
+    for paragraph in paragraphs:
+        paragraph = paragraph.strip()
+
+        if not paragraph:
+            continue
+
+        if len(paragraph) > CHUNK_SIZE:
+            if current_chunk:
+                chunks.append(current_chunk)
+                current_chunk = ""
+
+            start = 0
+
+            while start < len(paragraph):
+                end = start + CHUNK_SIZE
+                chunks.append(paragraph[start:end])
+
+                if end >= len(paragraph):
+                    break
+
+                start = end - CHUNK_OVERLAP
+
+            continue
+
+        candidate = (
+            f"{current_chunk}\n\n{paragraph}"
+            if current_chunk
+            else paragraph
+        )
+
+        if len(candidate) <= CHUNK_SIZE:
+            current_chunk = candidate
+        else:
+            chunks.append(current_chunk)
+            current_chunk = paragraph
+
+    if current_chunk:
+        chunks.append(current_chunk)
+
+    return chunks
+
+
+# --------------------------------------------------
+# GENERATE GEMINI EMBEDDINGS
+# --------------------------------------------------
+
+def generate_embedding(client, text):
+    response = client.models.embed_content(
+        model=EMBEDDING_MODEL,
+        contents=text,
+        config=types.EmbedContentConfig(
+            task_type="RETRIEVAL_DOCUMENT",
+            output_dimensionality=EMBEDDING_DIMENSIONS
+        )
+    )
+
+    if not response.embeddings:
+        raise RuntimeError("Gemini returned no embedding.")
+
+    return response.embeddings[0].values
+
+
+# --------------------------------------------------
+# INGEST INTO CHROMADB
+# --------------------------------------------------
+
+def ingest_documents(client, collection, documents):
+    total_chunks = 0
+
+    for document in documents:
+        source = document["source"]
+        chunks = chunk_document(document["content"])
+
+        # Replace old chunks from this document.
+        collection.delete(
+            where={"source": source}
+        )
+
+        print(f"\nProcessing: {source}")
+        print(f"Chunks created: {len(chunks)}")
+
+        for index, chunk in enumerate(chunks):
+            chunk_id = hashlib.sha256(
+                f"{source}:{index}:{chunk}".encode("utf-8")
+            ).hexdigest()
+
+            embedding = generate_embedding(client, chunk)
+
+            collection.add(
+                ids=[chunk_id],
+                documents=[chunk],
+                embeddings=[embedding],
+                metadatas=[{
+                    "source": source,
+                    "chunk_index": index
+                }]
+            )
+
+            total_chunks += 1
+
+            print(
+                f"Embedded chunk {index + 1}/{len(chunks)}"
+            )
+
+    return total_chunks
+
+
+# --------------------------------------------------
+# MAIN
+# --------------------------------------------------
+
+def main():
+    print("Starting Suveetu knowledge ingestion...")
+
+    gemini_client, collection = initialize_clients()
+
+    documents = load_documents()
+
+    print(f"\nDocuments found: {len(documents)}")
+
+    total_chunks = ingest_documents(
+        gemini_client,
+        collection,
+        documents
+    )
+
+    print("\n--------------------------------")
+    print("KNOWLEDGE INGESTION COMPLETED")
+    print("--------------------------------")
+    print(f"Documents processed: {len(documents)}")
+    print(f"Chunks embedded: {total_chunks}")
+    print(f"Total chunks in database: {collection.count()}")
+    print(f"ChromaDB location: {CHROMA_DIR}")
+
+
+if __name__ == "__main__":
+    main()

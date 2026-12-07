@@ -1,0 +1,128 @@
+/* ==========================================================
+   SUVEETU design tokens: the single source of truth.
+   Every stylesheet reads from here; nothing else defines a
+   brand colour, font, radius, shadow or breakpoint.
+
+   Palette hierarchy
+     1. Charcoal  #171717  dominant: pages, navigation, cards, footer
+     2. Aurora    #39C95A  primary accent: actions, active state, light
+     3. Crimson   #A31C1B  controlled accent: badges, one marquee band
+
+   Breakpoints (custom properties cannot be used in media queries,
+   so they are documented here): wide 1100px, tablet 960px,
+   small tablet 760px, mobile 600px, 3D cut-off 768px.
+   ========================================================== */
+
+/* Registered so the sidebar width can animate and everything derived
+   from it (content offset, hero width, page edge) moves in step. */
+@property --sb-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+:root {
+  /* ---------- Brand palette (official) ---------- */
+  --charcoal: #171717;
+  --aurora: #39C95A;
+  --crimson: #A31C1B;
+
+  /* ---------- Supporting shades ---------- */
+  --charcoal-deep: #0E0E0E;      /* overlays on imagery, text on Aurora */
+  --aurora-bright: #6BDD86;      /* Aurora text and icons on charcoal (9:1) */
+  --aurora-deep: #1F7A37;        /* shadows and dark fills of Aurora */
+  --crimson-bright: #E5645F;     /* Crimson as readable text on charcoal */
+
+  /* ---------- Semantic colour ---------- */
+  --bg: var(--charcoal);
+  --surface: #1E1E1E;
+  --surface-2: #262626;
+  --shimmer: #303030;
+  --accent: var(--aurora);
+  --accent-2: var(--aurora-bright);
+  --accent-warm: var(--crimson);
+  --highlight: var(--crimson-bright);   /* notification dots, rare emphasis */
+  --on-accent: var(--charcoal-deep);    /* white on Aurora is only 2.3:1; charcoal is 8.6:1 */
+
+  --ink: #F4F4F2;
+  --muted: #A3A3A3;
+  --ink-dim: rgba(244, 244, 242, .62);  /* second tone of two-tone headings */
+  --lavender: var(--aurora-bright);     /* legacy name: soft accent text on dark */
+
+  --line: rgba(255, 255, 255, .10);
+  --line-strong: rgba(255, 255, 255, .18);
+  --ok: #7FE39A;
+  --warn: #E8C86E;
+  --err: #F2827E;
+
+  /* ---------- Accent surfaces ---------- */
+  --accent-soft: rgba(57, 201, 90, .10);
+  --accent-line: rgba(57, 201, 90, .40);
+  --accent-glow: rgba(57, 201, 90, .32);
+  --crimson-soft: rgba(163, 28, 27, .20);
+  --crimson-line: rgba(229, 100, 95, .45);
+  --gradient-accent: linear-gradient(135deg, #52D873 0%, var(--aurora) 100%);
+  --gradient-text: linear-gradient(110deg, #B9F5C8 0%, var(--aurora) 70%);
+  --veil: rgba(14, 14, 14, .72);        /* chips and badges over imagery */
+  --veil-strong: rgba(14, 14, 14, .88);
+
+  /* ---------- Film-set surfaces ---------- */
+  --gate: #232A25;              /* film-frame body */
+  --gate-hole: #0B0B0B;         /* sprocket holes */
+  --aurora-glow-frame: rgba(57, 201, 90, .26);
+
+  /* ---------- Typography ---------- */
+  --font-display: "Space Grotesk", "Sora", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: var(--font-body);
+  --serif: var(--font-display);          /* legacy name: the heading face */
+
+  --fs-xs: .8125rem;
+  --fs-sm: .9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: clamp(1.125rem, 1.6vw, 1.25rem);
+  --fs-h3: clamp(1.25rem, 2vw, 1.625rem);
+  --fs-h2: clamp(2rem, 4.6vw, 3.5rem);
+  --fs-h1: clamp(2.75rem, 7vw, 6.5rem);
+  --tracking-display: -.035em;
+  --tracking-tight: -.02em;
+
+  /* ---------- Spacing ---------- */
+  --space-1: 4px;  --space-2: 8px;   --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px;  --space-7: 48px; --space-8: 72px;
+  --space-9: clamp(72px, 10vw, 136px);
+
+  /* ---------- Radii: media is cut like film, surfaces stay restrained ---------- */
+  --radius-frame: 8px;          /* video and portrait frames */
+  --radius-sm: 8px;
+  --radius-md: 12px;            /* panels, inputs, menus */
+  --radius-lg: 16px;            /* large containers, dialogs */
+  --radius-pill: 999px;         /* buttons, chips only */
+
+  /* ---------- Shadows ---------- */
+  --shadow-frame: 0 40px 70px -24px rgba(0, 0, 0, .85);
+  --shadow-lift: 0 18px 44px -14px rgba(0, 0, 0, .7);
+  --shadow-card: 0 24px 48px -24px rgba(0, 0, 0, .8);
+  --shadow-sidebar: 18px 0 60px -30px rgba(0, 0, 0, .9);
+  --shadow-accent: 0 10px 30px -10px rgba(57, 201, 90, .55);
+
+  /* ---------- Motion ---------- */
+  --dur-fast: .2s;
+  --dur-med: .45s;
+  --dur-slow: .9s;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-cinema: cubic-bezier(.16, 1, .3, 1);
+
+  /* ---------- Layout ---------- */
+  --container: 1280px;
+  --container-narrow: 760px;
+  --sb-collapsed: 76px;
+  --sb-expanded: 256px;
+  --topbar-h: 0px;              /* mobile top bar height, set under 960px */
+  --page-top: 40px;             /* space above the first element of a page */
+
+  /* ---------- Layers ---------- */
+  --z-sidebar: 60;
+  --z-topbar: 55;
+  --z-backdrop: 58;
+}

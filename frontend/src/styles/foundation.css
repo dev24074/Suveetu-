@@ -1,0 +1,49 @@
+/* ==========================================================
+   SUVEETU foundation: shared editorial primitives.
+   Section heading, quote banner, split story, reduced motion.
+   Tokens: tokens.css. Heading type: typography.css.
+   ========================================================== */
+
+/* ---------- Base refinements ---------- */
+html { scroll-padding-top: calc(var(--topbar-h) + 16px); }
+* { scrollbar-color: #3A3A3A transparent; scrollbar-width: thin; }
+
+/* ---------- Section heading ---------- */
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 48px); }
+
+/* ---------- Quote banner: full width of the content area ---------- */
+.quote-banner {
+  position: relative; display: grid; justify-items: center; gap: 22px; text-align: center;
+  width: calc(100vw - var(--sb-w)); margin-inline: calc(50% - (100vw - var(--sb-w)) / 2);
+  padding: clamp(72px, 11vw, 150px) var(--gutter); overflow: hidden;
+  border-block: 1px solid var(--line);
+  background:
+    radial-gradient(60% 90% at 50% 0%, rgba(57, 201, 90, .10), transparent 70%),
+    linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+}
+.quote-mark { position: absolute; top: clamp(-10px, 1vw, 20px); left: 50%; transform: translateX(-50%); font-size: clamp(160px, 26vw, 360px); line-height: 1; color: var(--accent); opacity: .12; pointer-events: none; user-select: none; }
+.quote-text { position: relative; }
+.quote-caption { position: relative; color: var(--muted); font-size: var(--fs-sm); }
+.quote-banner.is-left { justify-items: start; text-align: left; }
+.quote-banner.is-left .quote-mark { left: var(--edge); transform: none; }
+.quote-banner.is-left .quote-text, .quote-banner.is-left .quote-caption { margin-left: calc(var(--edge) - var(--gutter)); }
+
+/* ---------- Split story ---------- */
+.split-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 96px); padding: var(--space-9) 0 0; }
+.split-story.is-reverse .split-story-media { order: 2; }
+.split-story-media { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-frame); background: var(--surface-2); box-shadow: var(--shadow-card); }
+.split-story-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.split-story-copy { display: grid; justify-items: start; gap: 18px; }
+.split-story-copy .eyebrow { margin-bottom: 0; }
+
+@media (max-width: 820px) {
+  .split-story { grid-template-columns: minmax(0, 1fr); }
+  .split-story.is-reverse .split-story-media { order: 0; }
+}
+
+/* ---------- Motion: honour the visitor's preference everywhere ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+}

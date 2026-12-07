@@ -1,0 +1,13 @@
+
+fastapi
+uvicorn[standard]
+sqlalchemy
+pymysql
+python-dotenv
+python-multipart
+cloudinary
+APScheduler==3.11.1
+google-genai
+argon2-cffi
+PyJWT
+email-validator

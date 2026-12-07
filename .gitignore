@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Generated archives
+*.zip
+
+# ChromaDB generated storage
+backend/storage/chroma/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+**/venv/
+**/.venv/
+**/node_modules/
+backend/storage/chroma/
+**/__pycache__/
+*.py[cod]
+*.zip
+**/dist/
