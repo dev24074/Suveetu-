@@ -11,3 +11,5 @@ google-genai
 argon2-cffi
 PyJWT
 email-validator
+google-api-python-client
+chromadb
