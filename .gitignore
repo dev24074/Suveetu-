@@ -38,3 +38,6 @@ backend/storage/chroma/
 *.py[cod]
 *.zip
 **/dist/
+
+# Local backup files
+rag_backup_20261202_084049/
